@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Tournament of Names</title>
+  <style>
+    body {
+      font-family: Georgia, "Times New Roman", serif;
+      background: #f4f1ea;
+      padding: 2rem;
+    }
+    h1, h2 {
+      text-align: center;
+    }
+    .container {
+      max-width: 900px;
+      margin: auto;
+    }
+    textarea {
+      width: 100%;
+      height: 120px;
+      font-size: 1rem;
+      padding: 0.5rem;
+    }
+    button {
+      padding: 0.6rem 1.2rem;
+      font-size: 1rem;
+      margin-top: 1rem;
+      cursor: pointer;
+    }
+    .round {
+      margin-top: 2rem;
+    }
+    .match {
+      display: flex;
+      justify-content: space-between;
+      margin: 0.5rem 0;
+      background: #fff;
+      padding: 0.5rem;
+      border-radius: 6px;
+    }
+    .match button {
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>⚔ The Grand Tournament ⚔</h1>
+
+    <h2>Enter the Names of the Challengers</h2>
+    <p>Write one name per line, as knights upon a roll.</p>
+    <textarea id="namesInput" placeholder="Arthur\nLancelot\nGawain"></textarea>
+    <button onclick="startTournament()">Begin the Tournament</button>
+
+    <div id="tournament"></div>
+  </div>
+
+  <script>
+    let currentRound = [];
+    let roundNumber = 1;
+
+    function startTournament() {
+      const input = document.getElementById('namesInput').value;
+      const names = input.split('\n').map(n => n.trim()).filter(n => n);
+
+      if (names.length < 2) {
+        alert('At least two names must be entered.');
+        return;
+      }
+
+      currentRound = shuffle(names);
+      roundNumber = 1;
+      document.getElementById('tournament').innerHTML = '';
+      renderRound();
+    }
+
+    function renderRound() {
+      const container = document.getElementById('tournament');
+      const roundDiv = document.createElement('div');
+      roundDiv.className = 'round';
+      roundDiv.innerHTML = `<h2>Round ${roundNumber}</h2>`;
+
+      for (let i = 0; i < currentRound.length; i += 2) {
+        const a = currentRound[i];
+        const b = currentRound[i + 1] || '— By Fortune, None —';
+
+        const match = document.createElement('div');
+        match.className = 'match';
+
+        const btnA = document.createElement('button');
+        btnA.textContent = a;
+        btnA.onclick = () => chooseWinner(a, roundDiv, match);
+
+        const btnB = document.createElement('button');
+        btnB.textContent = b;
+        btnB.disabled = b.includes('None');
+        btnB.onclick = () => chooseWinner(b, roundDiv, match);
+
+        match.appendChild(btnA);
+        match.appendChild(btnB);
+        roundDiv.appendChild(match);
+      }
+
+      container.appendChild(roundDiv);
+    }
+
+    function chooseWinner(name, roundDiv, matchDiv) {
+      if (!roundDiv.winners) roundDiv.winners = [];
+      roundDiv.winners.push(name);
+      matchDiv.innerHTML = `<strong>${name}</strong> doth prevail`;
+
+      const totalMatches = Math.ceil(currentRound.length / 2);
+      if (roundDiv.winners.length === totalMatches) {
+        currentRound = roundDiv.winners;
+        roundNumber++;
+        if (currentRound.length === 1) {
+          const victor = document.createElement('h2');
+          victor.innerHTML = `🏆 Victor of All: ${currentRound[0]} 🏆`;
+          document.getElementById('tournament').appendChild(victor);
+        } else {
+          renderRound();
+        }
+      }
+    }
+
+    function shuffle(array) {
+      for (let i = array.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [array[i], array[j]] = [array[j], array[i]];
+      }
+      return array;
+    }
+  </script>
+</body>
+</html>
